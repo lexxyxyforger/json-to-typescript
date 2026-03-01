@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
+@theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  /* Durasi sedikit lebih lama (500ms) agar transisi terasa 'deep' dan mewah */
+  --motion-duration: 500ms;
+}
+
+.dark {
+  --background: #020617;
+  --foreground: #f8fafc;
+}
+
+.reduce-motion {
+  --motion-duration: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --motion-duration: 0ms !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  *, ::after, ::before {
+    /* Menargetkan properti visual utama agar tidak terjadi jidat/loncatan visual */
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+    /* Menggunakan 'ease-in-out' yang lebih halus untuk transisi tema */
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: var(--motion-duration);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    /* Mencegah pergeseran layout saat transisi */
+    backface-visibility: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Menghilangkan transisi pada elemen input/images agar tidak terlihat aneh saat tema berubah */
+  img, svg, video {
+    transition: none !important;
+  }
 }
